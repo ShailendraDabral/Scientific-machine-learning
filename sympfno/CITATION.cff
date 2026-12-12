@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+title: "Learned exact-flow splitting for soliton-bearing Hamiltonian PDEs: structural guarantees, benefits and limits"
+message: "If you use this codebase or experimental protocol in your research, please cite this work."
+type: software
+authors:
+  - family-names: Dabral
+    given-names: Shailendra
+    email: ms2404121005@alum.iiti.ac.in
+    affiliation: "Indian Institute of Technology Indore"
+  - family-names: Vashistha
+    given-names: Saransh
+    affiliation: "Indian Institute of Technology Indore"
+repository-code: "https://github.com/ShailendraDabral/Scientific-machine-learning/tree/main/sympfno"
+license: MIT
+keywords:
+  - nonlinear Schrodinger equation
+  - sine-Gordon equation
+  - solitons
+  - symplectic splitting
+  - Hamiltonian learning
+  - neural operators

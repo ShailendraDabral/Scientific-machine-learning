@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sympfno"
+version = "1.0.0"
+description = "Learned exact-flow splitting (LSSO) and structure-preserving baselines for soliton-bearing Hamiltonian PDEs."
+readme = "README.md"
+requires-python = ">=3.8"
+license = {text = "MIT"}
+authors = [
+    {name = "Shailendra Dabral", email = "ms2404121005@alum.iiti.ac.in"},
+    {name = "Saransh Vashistha"},
+]
+dependencies = [
+    "numpy>=1.19",
+    "torch>=1.8",
+    "matplotlib>=3.3",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
