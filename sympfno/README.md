@@ -22,7 +22,9 @@ Autoregressive neural surrogates for conservative wave equations are typically t
 
 **LSSO** addresses this by restricting the Hamiltonian ansatz to a translation-invariant quadratic part plus a pointwise local potential,
 
-$$H_\theta = H_{\mathrm{lin}} + H_{\mathrm{loc}},$$
+$$
+H_\theta = H_{\mathrm{lin}} + H_{\mathrm{loc}},
+$$
 
 learning the scalar dispersion relation and local nonlinearity as small smooth MLPs (8,706 parameters for NLS-type systems; 13,059 for 1D and 2D sine-Gordon), and advancing the field via **Strang splitting** in which **both sub-flows are solved exactly**.
 
@@ -47,7 +49,9 @@ flowchart LR
 ### Step 1: Periodic Grid and Canonical Hamiltonian Formulation
 On a periodic domain $[-20, 20)$ of length $L = 40$ in $d \in \{1, 2\}$ dimensions ($N = 256$ in 1D; $N = 64 \times 64$ in 2D) with cell volume $\Delta x^d$, canonical coordinates $(Q, P) \in \mathbb{R}^{N^d} \times \mathbb{R}^{N^d}$ evolve under:
 
-$$\dot{Q} = \frac{c}{\Delta x^d} \frac{\partial H_h}{\partial P}, \qquad \dot{P} = -\frac{c}{\Delta x^d} \frac{\partial H_h}{\partial Q}.$$
+$$
+\dot{Q} = \frac{c}{\Delta x^d} \frac{\partial H_h}{\partial P}, \qquad \dot{P} = -\frac{c}{\Delta x^d} \frac{\partial H_h}{\partial Q}.
+$$
 
 Five test systems were designed to isolate distinct scientific questions:
 1. **Focusing 1D NLS** ($c = \tfrac{1}{2}$, non-separable energy): $i\psi_t + \psi_{xx} + 2|\psi|^2\psi = 0$, $(Q, P) = (\operatorname{Re}\psi, \operatorname{Im}\psi)$.
@@ -59,14 +63,28 @@ Five test systems were designed to isolate distinct scientific questions:
 Each dataset splits trajectories equally into three physical families: single solitons/breathers/lumps, two-body collisions, and random smooth Fourier fields (512/64/64 train/val/test in 1D; 128/16/32 in 2D).
 
 ### Step 2: LSSO Architecture and Exact-Flow Stepping
-- **NLS family energy ansatz:**
-  $$H_\theta(\psi) = \frac{\Delta x}{N} \sum_k \omega_\theta(k) |\hat{\psi}_k|^2 + \Delta x \sum_n G_\theta(|\psi_n|^2), \qquad G_\theta' = \varphi_\theta, \; G_\theta(0) = 0.$$
-  One Strang step of size $h = \Delta t = 0.01$ applies:
-  $$\psi \leftarrow e^{-i\frac{h}{2}\varphi_\theta(|\psi|^2)}\psi, \qquad \hat{\psi}_k \leftarrow e^{-i h \omega_\theta(k)} \hat{\psi}_k, \qquad \psi \leftarrow e^{-i\frac{h}{2}\varphi_\theta(|\psi|^2)}\psi.$$
-- **Sine-Gordon family energy ansatz (1D and 2D):**
-  $$H_\theta(u, p) = \frac{\Delta x^d}{2 N^d}\sum_k \Big(\alpha_\theta(|k|)|\hat{p}_k|^2 + \beta_\theta(|k|)|\hat{u}_k|^2\Big) + \Delta x^d \sum_n V_\theta(u_n), \qquad V_\theta' = F_\theta,$$
-  with $\alpha_\theta, \beta_\theta > 0$ enforced via softplus so $\Omega = \sqrt{\alpha_\theta \beta_\theta}$ is real. One Strang step alternates half-kicks $p \leftarrow p - \frac{h}{2}F_\theta(u)$ with the exact per-mode Fourier rotation matrix.
-- **Gauge-invariant identifiability:** Since shifting $\omega_\theta$ by a constant (NLS) or moving a linear term between $F_\theta$ and $\beta_\theta$ (sine-Gordon) leaves trajectories unchanged, learned physics is evaluated via gauge-invariant quantities: $\omega_\theta(k) - \omega_\theta(0)$, $\varphi_\theta(u) - \varphi_\theta(0)$, $\alpha_\theta(\beta_\theta + F_\theta'(0))$, and $F_\theta(u) - F_\theta'(0) u$.
+
+**NLS family energy ansatz:**
+
+$$
+H_\theta(\psi) = \frac{\Delta x}{N} \sum_k \omega_\theta(k) \lvert\hat{\psi}_k\rvert^2 + \Delta x \sum_n G_\theta(\lvert\psi_n\rvert^2), \qquad G_\theta' = \varphi_\theta, \quad G_\theta(0) = 0.
+$$
+
+One Strang step of size $h = \Delta t = 0.01$ applies:
+
+$$
+\psi \leftarrow e^{-i\frac{h}{2}\varphi_\theta(\lvert\psi\rvert^2)}\psi, \qquad \hat{\psi}_k \leftarrow e^{-i h \omega_\theta(k)} \hat{\psi}_k, \qquad \psi \leftarrow e^{-i\frac{h}{2}\varphi_\theta(\lvert\psi\rvert^2)}\psi.
+$$
+
+**Sine-Gordon family energy ansatz (1D and 2D):**
+
+$$
+H_\theta(u, p) = \frac{\Delta x^d}{2 N^d}\sum_k \Big(\alpha_\theta(\lvert k\rvert)\lvert\hat{p}_k\rvert^2 + \beta_\theta(\lvert k\rvert)\lvert\hat{u}_k\rvert^2\Big) + \Delta x^d \sum_n V_\theta(u_n), \qquad V_\theta' = F_\theta,
+$$
+
+with $\alpha_\theta, \beta_\theta > 0$ enforced via softplus so $\Omega = \sqrt{\alpha_\theta \beta_\theta}$ is real. One Strang step alternates half-kicks $p \leftarrow p - \frac{h}{2}F_\theta(u)$ with the exact per-mode Fourier rotation matrix.
+
+**Gauge-invariant identifiability:** Since shifting $\omega_\theta$ by a constant (NLS) or moving a linear term between $F_\theta$ and $\beta_\theta$ (sine-Gordon) leaves trajectories unchanged, learned physics is evaluated via gauge-invariant quantities: $\omega_\theta(k) - \omega_\theta(0)$, $\varphi_\theta(u) - \varphi_\theta(0)$, $\alpha_\theta(\beta_\theta + F_\theta'(0))$, and $F_\theta(u) - F_\theta'(0) u$.
 
 ### Step 3: Structural Guarantees (Proposition 1)
 For **all** parameter values $\theta$ (trained or randomly initialized) and any step size $h > 0$:
@@ -183,7 +201,7 @@ All numbers below are from the recorded full 5-seed run (`sympfno.ipynb` / manus
 | **FNO** | 1,069,762 | 0.072 $\pm$ 0.007 | 0.0124 $\pm$ 0.0005 | 0.021 $\pm$ 0.004 | **0.053 $\pm$ 0.004** | 0.095 $\pm$ 0.020 |
 | **PI-FNO** | 1,069,762 | 0.079 $\pm$ 0.006 | 0.057 $\pm$ 0.014 | **0.019 $\pm$ 0.002** | 0.068 $\pm$ 0.011 | 0.091 $\pm$ 0.018 |
 | **DeepONet** | 378,242 | 3.18 $\pm$ 0.66 (23% div.) | 0.104 $\pm$ 0.006 | -- | -- | -- |
-| **FNO$_S$** (size-matched) | 8,602 | 0.81 $\pm$ 0.19 | 0.065 $\pm$ 0.011 | 1.5 $\pm$ 1.8 | 0.61 $\pm$ 0.25 | 0.90 $\pm$ 0.28 |
+| **FNO<sub>S</sub>** (size-matched) | 8,602 | 0.81 $\pm$ 0.19 | 0.065 $\pm$ 0.011 | 1.5 $\pm$ 1.8 | 0.61 $\pm$ 0.25 | 0.90 $\pm$ 0.28 |
 | **SNO** (Makara et al. 2026) | 521,094 | 1.79 $\pm$ 0.06 | 0.023 $\pm$ 0.005 | 0.82 $\pm$ 0.07 | -- | -- |
 | *Classical, same step* | 0 | $1.1 \times 10^{-3}$ | $5.1 \times 10^{-5}$ | $2.7 \times 10^{-4}$ | $3.6 \times 10^{-4}$ | $5.1 \times 10^{-5}$ |
 
